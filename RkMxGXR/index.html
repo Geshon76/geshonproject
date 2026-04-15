@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SonicSense AI | Music Genre Classifier</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-black text-gray-100 font-['Inter'] selection:bg-cyan-500/30">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 border-b border-white/10 bg-black/50 backdrop-blur-xl">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-gradient-to-tr from-cyan-500 to-purple-600 rounded-lg flex items-center justify-center">
+                    <i data-lucide="music" class="w-5 h-5 text-white"></i>
+                </div>
+                <span class="text-xl font-bold tracking-tight">SonicSense <span class="text-cyan-400">AI</span></span>
+            </div>
+            <div class="hidden md:flex gap-8 text-sm font-medium text-gray-400">
+                <a href="#classifier" class="hover:text-white transition-colors">Classifier</a>
+                <a href="#dev-hub" class="hover:text-white transition-colors">Developer Hub</a>
+                <a href="#" class="hover:text-white transition-colors">Documentation</a>
+            </div>
+            <button class="bg-white text-black px-5 py-2 rounded-full text-sm font-bold hover:bg-cyan-400 transition-all">
+                Get Started
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <main class="pt-32 pb-20 px-6">
+        <section id="classifier" class="max-w-4xl mx-auto text-center mb-20">
+            <h1 class="text-5xl md:text-7xl font-extrabold mb-6 bg-gradient-to-b from-white to-gray-500 bg-clip-text text-transparent">
+                Classify music with <br>neural precision.
+            </h1>
+            <p class="text-gray-400 text-lg mb-12 max-w-2xl mx-auto">
+                Upload any audio track and let our deep-learning model analyze the frequency patterns to determine its genre instantly.
+            </p>
+
+            <!-- Upload Card -->
+            <div class="glass-card p-8 md:p-12 relative overflow-hidden">
+                <div id="drop-zone" class="border-2 border-dashed border-white/10 rounded-2xl p-10 transition-all hover:border-cyan-500/50 group cursor-pointer">
+                    <input type="file" id="audio-upload" class="hidden" accept=".mp3,.wav">
+                    <div id="upload-prompt">
+                        <div class="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                            <i data-lucide="upload-cloud" class="w-8 h-8 text-cyan-400"></i>
+                        </div>
+                        <p class="text-lg font-semibold">Drop your audio here</p>
+                        <p class="text-sm text-gray-500 mt-1">Supports MP3, WAV (Max 10MB)</p>
+                    </div>
+
+                    <!-- Audio Preview State -->
+                    <div id="preview-state" class="hidden text-left">
+                        <div class="flex items-center gap-4 p-4 bg-white/5 rounded-xl mb-6">
+                            <div class="w-12 h-12 bg-cyan-500/20 rounded flex items-center justify-center">
+                                <i data-lucide="file-audio" class="text-cyan-400"></i>
+                            </div>
+                            <div class="flex-1 overflow-hidden">
+                                <p id="file-name" class="font-medium truncate">song_title.mp3</p>
+                                <p id="file-size" class="text-xs text-gray-500">2.4 MB</p>
+                            </div>
+                            <button id="remove-file" class="p-2 hover:bg-white/10 rounded-full transition-colors">
+                                <i data-lucide="x" class="w-4 h-4 text-gray-400"></i>
+                            </button>
+                        </div>
+                        <audio id="audio-player" controls class="w-full h-10 mb-6"></audio>
+                        <button id="predict-btn" class="w-full py-4 bg-gradient-to-r from-cyan-600 to-purple-600 rounded-xl font-bold text-lg hover:shadow-[0_0_30px_rgba(6,182,212,0.4)] transition-all">
+                            Analyze Genre
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Result Overlay -->
+                <div id="result-screen" class="hidden absolute inset-0 bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-8">
+                    <div id="loading-spinner" class="mb-6">
+                        <div class="w-16 h-16 border-4 border-cyan-500/20 border-t-cyan-500 rounded-full animate-spin"></div>
+                    </div>
+                    <div id="result-content" class="text-center hidden">
+                        <div class="inline-block px-4 py-1 bg-cyan-500/10 border border-cyan-500/20 rounded-full text-cyan-400 text-xs font-bold tracking-widest uppercase mb-4">Analysis Complete</div>
+                        <h2 id="predicted-genre" class="text-6xl font-black text-white mb-2 italic tracking-tighter">ROCK</h2>
+                        <p class="text-gray-400 mb-8">Confidence Score: <span id="confidence-val" class="text-white font-mono">94.2%</span></p>
+                        
+                        <div class="w-full max-w-xs bg-white/10 h-1.5 rounded-full overflow-hidden mb-10">
+                            <div id="confidence-bar" class="h-full bg-cyan-500" style="width: 94.2%"></div>
+                        </div>
+
+                        <button id="reset-btn" class="flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i> Try another track
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Developer Hub -->
+        <section id="dev-hub" class="max-w-5xl mx-auto pt-20 border-t border-white/10">
+            <div class="flex flex-col md:flex-row gap-12">
+                <div class="md:w-1/3">
+                    <div class="sticky top-32">
+                        <h3 class="text-2xl font-bold mb-4">Developer Hub</h3>
+                        <p class="text-gray-400 text-sm mb-6 leading-relaxed">
+                            SonicSense uses a Convolutional Neural Network (CNN) trained on the GTZAN dataset to identify spectral patterns in audio.
+                        </p>
+                        <nav class="flex flex-col gap-2">
+                            <a href="#model-arch" class="text-cyan-400 font-medium">Model Architecture</a>
+                            <a href="#flask-api" class="text-gray-500 hover:text-white">Flask API Setup</a>
+                            <a href="#deployment" class="text-gray-500 hover:text-white">Deployment Guide</a>
+                        </nav>
+                    </div>
+                </div>
+                <div id="markdown-container" class="md:w-2/3 prose prose-invert max-w-none">
+                    <!-- Loaded via JS -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
